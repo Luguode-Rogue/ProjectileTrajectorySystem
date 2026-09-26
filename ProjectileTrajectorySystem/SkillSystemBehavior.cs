@@ -115,6 +115,9 @@ namespace ProjectileTrajectorySystem
 
         public override void OnMissionTick(float dt)
         {
+            // 战前部署完成前不运行弹道及其相关子系统。
+            if (!Mission.IsDeploymentFinished) return;
+
             ProjectileTrajectorySettingsManager.ProcessPendingReload();
 
             var settings = ProjectileTrajectorySettingsManager.Settings;

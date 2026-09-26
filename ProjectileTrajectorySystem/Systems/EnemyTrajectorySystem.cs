@@ -44,11 +44,7 @@ namespace ProjectileTrajectorySystem
             {
                 return agent.IsActive();
             }
-            catch (NullReferenceException)
-            {
-                return false;
-            }
-            catch (AccessViolationException)
+            catch 
             {
                 return false;
             }
