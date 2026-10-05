@@ -2,20 +2,26 @@
 <ProjectileTrajectorySettings xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <EnableTrajectory>true</EnableTrajectory>
   <PlayerTrajectory>true</PlayerTrajectory>
+  <PlayerRangedTrajectory>true</PlayerRangedTrajectory>
+  <PlayerSiegeTrajectory>true</PlayerSiegeTrajectory>
+  <PlayerNavalTrajectory>true</PlayerNavalTrajectory>
   <EnemyTrajectory>false</EnemyTrajectory>
   <MissileTrajectory>true</MissileTrajectory>
   <EnemyHighlight>true</EnemyHighlight>
   <UseGameEntityDisplay>false</UseGameEntityDisplay>
-  <UseDebugLineDisplay>true</UseDebugLineDisplay>
+  <UseDebugLineDisplay>false</UseDebugLineDisplay>
+  <UseScreenProjectionDisplay>true</UseScreenProjectionDisplay>
   <UseGameEntityForPlayerRanged>false</UseGameEntityForPlayerRanged>
   <UseGameEntityForPlayerSiege>false</UseGameEntityForPlayerSiege>
   <MaxTrackedEnemiesLegacy>10</MaxTrackedEnemiesLegacy>
-  <EnableLookUpBlur>true</EnableLookUpBlur>
+  <EnableLookUpBlur>false</EnableLookUpBlur>
   <EnableAttackReadyRestriction>true</EnableAttackReadyRestriction>
   <EnableSlowMotion>false</EnableSlowMotion>
   <SlowMoEnemyRadius>10</SlowMoEnemyRadius>
   <SlowMoTimeScale>0.35</SlowMoTimeScale>
   <EnableLeadPrediction>false</EnableLeadPrediction>
+  <ShowLeadTrajectory>true</ShowLeadTrajectory>
+  <ShowLeadMarker>true</ShowLeadMarker>
   <SiegeWeaponShootFix>true</SiegeWeaponShootFix>
   <SiegeWeaponSmartSkip>false</SiegeWeaponSmartSkip>
   <SiegeWeaponDebugText>false</SiegeWeaponDebugText>

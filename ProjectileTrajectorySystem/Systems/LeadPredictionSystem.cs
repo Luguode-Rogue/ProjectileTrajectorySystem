@@ -1,4 +1,4 @@
-// 移动目标预瞄系统：迭代拟合计算提前量，绘制预测线和标记
+﻿// 移动目标预瞄系统：迭代拟合计算提前量，绘制预测线和标记
 using System.Collections.Generic;
 using System.Linq;
 using TaleWorlds.Core;
@@ -14,7 +14,8 @@ namespace ProjectileTrajectorySystem
 
         public static void Update(Agent player)
         {
-            if (!ProjectileTrajectorySettingsManager.Settings.EnableLeadPrediction)
+            var settings = ProjectileTrajectorySettingsManager.Settings;
+            if (!settings.EnableLeadPrediction || (!settings.ShowLeadTrajectory && !settings.ShowLeadMarker))
             {
                 Clear();
                 return;
@@ -64,10 +65,12 @@ namespace ProjectileTrajectorySystem
             }
 
             // 5. 绘制预测标记
-            DrawMarker(predictedPosition);
+            if (settings.ShowLeadMarker) DrawMarker(predictedPosition);
+            else HideMarker();
 
             // 6. 绘制预测弹道线
-            ProjectileTrajectorySystem.DrawLeadTrajectory(player, predictedPosition, projectileSpeed);
+            if (settings.ShowLeadTrajectory)
+                ProjectileTrajectorySystem.DrawLeadTrajectory(player, predictedPosition, projectileSpeed);
         }
 
         private static Agent GetNearestEnemy(Agent player)
@@ -104,8 +107,15 @@ namespace ProjectileTrajectorySystem
 
             if (SkillSystemBehavior.PredictionMarker != null)
             {
+                SkillSystemBehavior.PredictionMarker.SetVisibilityExcludeParents(true);
                 SkillSystemBehavior.PredictionMarker.SetLocalPosition(pos);
             }
+        }
+
+        internal static void HideMarker()
+        {
+            var marker = SkillSystemBehavior.PredictionMarker;
+            if (MissionSafety.CanTouchEntity(marker)) marker.SetVisibilityExcludeParents(false);
         }
 
         /// <param name="removeEntities">
@@ -121,13 +131,13 @@ namespace ProjectileTrajectorySystem
                 {
                     var entity = kv.Value;
                     if (!MissionSafety.CanTouchEntity(entity)) continue;
-                    try { entity.Remove(0); } catch { }
+                    try { GameEntityPool.Return(entity); } catch { }
                 }
 
                 var marker = SkillSystemBehavior.PredictionMarker;
                 if (MissionSafety.CanTouchEntity(marker))
                 {
-                    try { marker.SetLocalPosition(new Vec3(float.MaxValue)); } catch { }
+                    try { marker.SetVisibilityExcludeParents(false); } catch { }
                 }
             }
 

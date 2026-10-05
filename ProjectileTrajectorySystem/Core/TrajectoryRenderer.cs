@@ -1,4 +1,4 @@
-// 弹道渲染：GameEntity 图标 + DebugLine 双管线
+﻿// 弹道渲染：GameEntity 图标 + DebugLine 双管线
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,6 +27,7 @@ namespace ProjectileTrajectorySystem
 
         public static void Shutdown()
         {
+            ScreenTrajectoryRenderer.BeginFrame();
             _markerTemplate = null;  // 由场景销毁负责清理
             _lastRaycastFrame = 0;
             _raycastFrameCounter = 0;
@@ -154,6 +155,11 @@ namespace ProjectileTrajectorySystem
         public static void RenderDebugLine(
             Vec3 position, Vec3 direction, uint color, bool depthCheck, float time)
         {
+            if (ProjectileTrajectorySettingsManager.Settings.UseScreenProjectionDisplay)
+            {
+                ScreenTrajectoryRenderer.Add(position, position + direction, color);
+                return;
+            }
             try
             {
                 Type t = Type.GetType("TaleWorlds.Engine.EngineApplicationInterface, TaleWorlds.Engine");
@@ -169,6 +175,7 @@ namespace ProjectileTrajectorySystem
         {
             if (points == null || points.Count < 2) return;
 
+            ScreenTrajectoryRenderer.BeginTrajectory();
             for (int i = 1; i < points.Count; i++)
             {
                 Vec3 prev = points[i - 1];
@@ -188,7 +195,7 @@ namespace ProjectileTrajectorySystem
                     pos, pos + Vec3.Up * 5000f,
                     out float dist, out Vec3 hitPoint, out _, 1f) && dist < 5f)
             {
-                if (ProjectileTrajectorySettingsManager.Settings.UseGameEntityDisplay)
+                if (ProjectileTrajectorySettingsManager.Settings.RenderGameEntities)
                 {
                     GenerateImpactCircle(hitPoint);
                     ClearTrajectoryAfterCollision(timeKey);

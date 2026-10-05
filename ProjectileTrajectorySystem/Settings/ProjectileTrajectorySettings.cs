@@ -8,6 +8,8 @@ namespace ProjectileTrajectorySystem
 {
     public class ProjectileTrajectorySettings : AttributeGlobalSettings<ProjectileTrajectorySettings>
     {
+        private bool _initializing = true;
+
         public override string Id => "ProjectileTrajectorySystem";
 
         // 原文：弹道轨迹系统
@@ -31,9 +33,39 @@ namespace ProjectileTrajectorySystem
         [SettingPropertyBool(
             "{=PTS_002}Player Trajectory",
             RequireRestart = false,
-            HintText = "{=PTS_H002}Show predicted trajectory for player's ranged weapons.",
+            HintText = "{=PTS_H002}Master switch for handheld, land siege and naval weapon prediction; lead prediction and fired missiles have separate switches.",
             Order = 1)]
         public bool PlayerTrajectory { get; set; } = true;
+
+        [SettingPropertyGroup("{=PTS_G001}Trajectory Display")]
+        [SettingPropertyBool("{=PTS_035}Handheld Ranged Trajectory", RequireRestart = false,
+            HintText = "{=PTS_H035}Show handheld weapon prediction in all rendering modes.", Order = 1)]
+        public bool PlayerRangedTrajectory { get; set; } = true;
+
+        [SettingPropertyGroup("{=PTS_G001}Trajectory Display")]
+        [SettingPropertyBool("{=PTS_036}Land Siege Trajectory", RequireRestart = false,
+            HintText = "{=PTS_H036}Show land siege weapon prediction in all rendering modes.", Order = 1)]
+        public bool PlayerSiegeTrajectory { get; set; } = true;
+
+        [SettingPropertyGroup("{=PTS_G001}Trajectory Display")]
+        [SettingPropertyBool("{=PTS_037}Naval Weapon Trajectory", RequireRestart = false,
+            HintText = "{=PTS_H037}Show ship weapon prediction in all rendering modes.", Order = 1)]
+        public bool PlayerNavalTrajectory { get; set; } = true;
+
+        [SettingPropertyGroup("{=PTS_G001}Trajectory Display")]
+        [SettingPropertyBool("{=PTS_038}Lead Prediction Line", RequireRestart = false,
+            HintText = "{=PTS_H038}Show the moving-target prediction line independently of its marker.", Order = 12)]
+        public bool ShowLeadTrajectory { get; set; } = true;
+
+        [SettingPropertyGroup("{=PTS_G001}Trajectory Display")]
+        [SettingPropertyBool("{=PTS_039}Lead Prediction Marker", RequireRestart = false,
+            HintText = "{=PTS_H039}Show the moving-target prediction marker independently of its line.", Order = 12)]
+        public bool ShowLeadMarker { get; set; } = true;
+
+        [SettingPropertyGroup("{=PTS_G001}Trajectory Display")]
+        [SettingPropertyBool("{=PTS_040}Siege Landing View", RequireRestart = false,
+            HintText = "{=PTS_H040}Allow the landing camera using the key configured in XML (default V). Disabling restores the normal camera.", Order = 13)]
+        public bool EnableSiegeLandingView { get; set; } = true;
 
         [SettingPropertyGroup("{=PTS_G001}Trajectory Display")]
         // 原文：敌人弹道
@@ -95,6 +127,14 @@ namespace ProjectileTrajectorySystem
             HintText = "{=PTS_H007}Use simple line rendering (extremely high performance, but enabling DLSS in video settings will cause display anomalies).",
             Order = 6)]
         public bool UseDebugLineDisplay { get; set; } = true;
+
+        [SettingPropertyGroup("{=PTS_G003}Rendering Method")]
+        [SettingPropertyBool(
+            "{=PTS_034}Use Screen Projection",
+            RequireRestart = false,
+            HintText = "{=PTS_H034}Draw trajectories in the UI using world-to-screen projection. Overrides DebugLine and GameEntity modes while enabled. Stops each trajectory at the first occluded point or after it leaves the screen. Intended for DLSS; verify in game.",
+            Order = 6)]
+        public bool UseScreenProjectionDisplay { get; set; } = false;
 
         [SettingPropertyGroup("{=PTS_G003}Rendering Method")]
         // 原文：GE 显示 - 玩家远程
@@ -201,6 +241,8 @@ namespace ProjectileTrajectorySystem
         {
             base.OnPropertyChanged(propertyName);
 
+            if (_initializing) return;
+
             // 同步到 XML 后端并保存（使非 MCM 玩家也能使用修改）
             ProjectileTrajectorySettingsManager.SyncFromMCM(this);
         }
@@ -213,11 +255,22 @@ namespace ProjectileTrajectorySystem
             {
                 EnableTrajectory = data.EnableTrajectory;
                 PlayerTrajectory = data.PlayerTrajectory;
+                PlayerRangedTrajectory = data.PlayerRangedTrajectory;
+                PlayerSiegeTrajectory = data.PlayerSiegeTrajectory;
+                PlayerNavalTrajectory = data.PlayerNavalTrajectory;
+                ShowLeadTrajectory = data.ShowLeadTrajectory;
+                ShowLeadMarker = data.ShowLeadMarker;
+                EnableSiegeLandingView = data.EnableSiegeLandingView;
+                EnableSlowMotion = data.EnableSlowMotion;
+                SlowMoEnemyRadius = data.SlowMoEnemyRadius;
+                SlowMoTimeScale = data.SlowMoTimeScale;
+                EnableLeadPrediction = data.EnableLeadPrediction;
                 EnemyTrajectory = data.EnemyTrajectory;
                 MissileTrajectory = data.MissileTrajectory;
                 EnemyHighlight = data.EnemyHighlight;
                 UseGameEntityDisplay = data.UseGameEntityDisplay;
                 UseDebugLineDisplay = data.UseDebugLineDisplay;
+                UseScreenProjectionDisplay = data.UseScreenProjectionDisplay;
                 UseGameEntityForPlayerRanged = data.UseGameEntityForPlayerRanged;
                 UseGameEntityForPlayerSiege = data.UseGameEntityForPlayerSiege;
                 MaxTrackedEnemiesLegacy = data.MaxTrackedEnemiesLegacy;
@@ -227,6 +280,7 @@ namespace ProjectileTrajectorySystem
                 SiegeWeaponSmartSkip = data.SiegeWeaponSmartSkip;
                 SiegeWeaponDebugText = data.SiegeWeaponDebugText;
             }
+            _initializing = false;
         }
     }
 }

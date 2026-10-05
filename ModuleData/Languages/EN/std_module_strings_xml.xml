@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
   <tags>
     <tag language="English" />
@@ -9,7 +9,7 @@
     <string id="PTS_H001" text="Master switch: whether to enable trajectory visualization and enemy highlighting." />
     <string id="PTS_G001" text="Trajectory Display" />
     <string id="PTS_002" text="Player Trajectory" />
-    <string id="PTS_H002" text="Show predicted trajectory for player ranged weapons." />
+    <string id="PTS_H002" text="Master switch for handheld, land siege and naval weapon prediction; lead prediction and fired missiles have separate switches." />
     <string id="PTS_003" text="Enemy Trajectory" />
     <string id="PTS_H003" text="Show predicted firing lines when enemies aim at the player." />
     <string id="PTS_004" text="In-flight Missile Trajectory" />
@@ -59,5 +59,19 @@
     <string id="PTS_H032" text="Skip fix for multi-projectile siege engines (scatter type). They keep native random behavior." />
     <string id="PTS_033" text="Debug Text Output" />
     <string id="PTS_H033" text="Display shooting parameters in the info panel when a siege engine fires." />
+    <string id="PTS_034" text="Use Screen Projection (UI)" />
+    <string id="PTS_H034" text="Draw trajectories in the UI using world-to-screen projection. Overrides DebugLine and GameEntity modes while enabled. Stops each trajectory at the first occluded point or after it leaves the screen. Intended for DLSS; verify in game." />
+    <string id="PTS_035" text="Handheld Ranged Trajectory" />
+    <string id="PTS_H035" text="Show handheld weapon prediction in all rendering modes; requires Player Trajectory." />
+    <string id="PTS_036" text="Land Siege Trajectory" />
+    <string id="PTS_H036" text="Show land siege weapon prediction in all rendering modes; requires Player Trajectory." />
+    <string id="PTS_037" text="Naval Weapon Trajectory" />
+    <string id="PTS_H037" text="Show ship weapon prediction in all rendering modes; requires Player Trajectory." />
+    <string id="PTS_038" text="Lead Prediction Line" />
+    <string id="PTS_H038" text="Show the moving-target prediction line independently of its marker; requires Lead Prediction." />
+    <string id="PTS_039" text="Lead Prediction Marker" />
+    <string id="PTS_H039" text="Show the moving-target prediction marker independently of its line; disabling hides the marker." />
+    <string id="PTS_040" text="Siege Landing View" />
+    <string id="PTS_H040" text="Allow the landing camera using the key configured in XML (default V). Disabling restores the normal camera." />
   </strings>
 </base>

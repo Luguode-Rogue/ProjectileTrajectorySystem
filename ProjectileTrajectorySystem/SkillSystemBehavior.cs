@@ -56,6 +56,7 @@ namespace ProjectileTrajectorySystem
 
         // 实例级子系统
         private readonly SlowMotionSystem _slowMotion = new SlowMotionSystem();
+        private int _lastPlayerDisplayMask = -1;
 
         public override MissionBehaviorType BehaviorType => MissionBehaviorType.Other;
 
@@ -115,14 +116,15 @@ namespace ProjectileTrajectorySystem
 
         public override void OnMissionTick(float dt)
         {
+            ScreenTrajectoryRenderer.BeginFrame();
             // 战前部署完成前不运行弹道及其相关子系统。
-            if (!Mission.IsDeploymentFinished) return;
+            if (Mission.MissionIsEnding || !Mission.IsDeploymentFinished) return;
 
             ProjectileTrajectorySettingsManager.ProcessPendingReload();
 
             var settings = ProjectileTrajectorySettingsManager.Settings;
+            CleanupDisabledFeatures(settings);
             if (!settings.EnableTrajectory) return;
-
             Agent player = Agent.Main;
             if (player == null) return;
 
@@ -162,6 +164,51 @@ namespace ProjectileTrajectorySystem
             UpdateSiegeLandingView(dt, settings);
         }
 
+        // 所有回写都在任务主线程、设置重载之后执行；不接触主控角色切换逻辑。
+        private void CleanupDisabledFeatures(ProjectileTrajectorySettingsData settings)
+        {
+            bool enabled = settings.EnableTrajectory;
+            bool entities = enabled && settings.RenderGameEntities;
+            int playerDisplayMask = (settings.PlayerRangedTrajectory ? 1 : 0)
+                | (settings.PlayerSiegeTrajectory ? 2 : 0) | (settings.PlayerNavalTrajectory ? 4 : 0);
+            if (playerDisplayMask != _lastPlayerDisplayMask)
+            {
+                AlphaBlurSystem.RestoreAll();
+                _lastPlayerDisplayMask = playerDisplayMask;
+            }
+            if (!entities || !settings.PlayerTrajectory)
+                ClearEntityLine(WoW_Line);
+            if (!entities || !settings.EnemyTrajectory)
+            {
+                foreach (var line in EnemyTrajectoryLines.Values) ClearEntityLine(line);
+                EnemyTrajectoryLines.Clear();
+            }
+            if (!entities || !settings.MissileTrajectory)
+            {
+                foreach (var line in MissileTrajectoryLines.Values) ClearEntityLine(line);
+                MissileTrajectoryLines.Clear();
+            }
+            if (!enabled || !settings.MissileTrajectory)
+                StoredMissileTrajectoryPoints.Clear();
+            if (!entities || !settings.EnableLeadPrediction || !settings.ShowLeadTrajectory)
+                ClearEntityLine(LeadPredictionLine);
+            if (!enabled || !settings.EnableLeadPrediction || !settings.ShowLeadMarker)
+                LeadPredictionSystem.HideMarker();
+            if (!enabled || !settings.EnemyHighlight)
+                EnemyOutlineSystem.Clear();
+            if (!enabled || !settings.PlayerTrajectory || !settings.EnableLookUpBlur)
+                AlphaBlurSystem.RestoreAll();
+            if (!enabled || !settings.EnableSlowMotion)
+                _slowMotion.RestoreTime();
+            if ((!enabled || !settings.EnableSiegeLandingView) && SiegeLanding != null && SiegeLanding.IsActive)
+                SiegeLanding.Release();
+        }
+
+        private static void ClearEntityLine(Dictionary<float, GameEntity> line)
+        {
+            foreach (var entity in line.Values) GameEntityPool.Return(entity);
+            line.Clear();
+        }
         /// <summary>
         /// 落点视角：按下配置按键切换相机飞往当前攻城武器预期落点（看向地面），
         /// 并在落点处显示红色描边的目标标记。

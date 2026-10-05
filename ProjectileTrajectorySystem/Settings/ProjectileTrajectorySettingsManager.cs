@@ -133,11 +133,20 @@ namespace ProjectileTrajectorySystem
 
                 Data.EnableTrajectory = mcm.EnableTrajectory;
                 Data.PlayerTrajectory = mcm.PlayerTrajectory;
+                Data.PlayerRangedTrajectory = mcm.PlayerRangedTrajectory;
+                Data.PlayerSiegeTrajectory = mcm.PlayerSiegeTrajectory;
+                Data.PlayerNavalTrajectory = mcm.PlayerNavalTrajectory;
+                Data.ShowLeadTrajectory = mcm.ShowLeadTrajectory;
+                Data.ShowLeadMarker = mcm.ShowLeadMarker;
+                Data.EnableSiegeLandingView = mcm.EnableSiegeLandingView;
+                Data.EnableLookUpBlur = mcm.EnableLookUpBlur;
+                Data.EnableAttackReadyRestriction = mcm.EnableAttackReadyRestriction;
                 Data.EnemyTrajectory = mcm.EnemyTrajectory;
                 Data.MissileTrajectory = mcm.MissileTrajectory;
                 Data.EnemyHighlight = mcm.EnemyHighlight;
                 Data.UseGameEntityDisplay = mcm.UseGameEntityDisplay;
                 Data.UseDebugLineDisplay = mcm.UseDebugLineDisplay;
+                Data.UseScreenProjectionDisplay = mcm.UseScreenProjectionDisplay;
                 Data.UseGameEntityForPlayerRanged = mcm.UseGameEntityForPlayerRanged;
                 Data.UseGameEntityForPlayerSiege = mcm.UseGameEntityForPlayerSiege;
                 Data.MaxTrackedEnemiesLegacy = mcm.MaxTrackedEnemiesLegacy;

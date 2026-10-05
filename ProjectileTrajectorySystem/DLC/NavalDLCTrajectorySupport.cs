@@ -14,8 +14,8 @@ namespace ProjectileTrajectorySystem
         {
             if (ProjectileTrajectorySettingsManager.Settings.EnableTrajectory &&
                 ProjectileTrajectorySettingsManager.Settings.PlayerTrajectory &&
-                (ProjectileTrajectorySettingsManager.Settings.UseGameEntityDisplay ||
-                 ProjectileTrajectorySettingsManager.Settings.UseDebugLineDisplay))
+                (ProjectileTrajectorySettingsManager.Settings.RenderGameEntities ||
+                 ProjectileTrajectorySettingsManager.Settings.RenderLines))
             {
                 NavalDLCTrajectorySupport.UpdatePlayerShipTrajectory();
             }
@@ -73,54 +73,25 @@ namespace ProjectileTrajectorySystem
         }
         public static void UpdatePlayerShipTrajectory()
         {
-            Init();
-
-            if (!_navalAvailable)
-                return;
-
+            var settings = ProjectileTrajectorySettingsManager.Settings;
+            if (!settings.EnableTrajectory || !settings.PlayerTrajectory || !settings.PlayerNavalTrajectory) return;
             Agent player = Agent.Main;
-            if (player == null || !player.IsActive())
-                return;
-
-            object navalComponent = GetNavalComponent(player);
-            if (navalComponent == null)
-                return;
-
-            object missionShip = _steppedShipProperty.GetValue(navalComponent);
-            if (missionShip == null)
-                return;
-
-            object siegeObj = _shipSiegeWeaponProperty.GetValue(missionShip);
-            if (siegeObj == null)
-                return;
-
-            if (siegeObj is RangedSiegeWeapon siegeWeapon)
-            {
-                if (siegeObj != null)
-                {
-                    bool siegeLookingUp = false;
-                    try
-                    {
-                        Vec3 siegeDir = SiegeWeaponHelper.GetShootingDirection(
-                            (RangedSiegeWeapon)siegeObj);
-                        siegeLookingUp = AlphaBlurSystem.IsLookingUp(siegeDir);
-                    }
-                    catch { siegeLookingUp = false; }
-
-                    bool enableLookUpBlur = ProjectileTrajectorySettingsManager.Settings.EnableLookUpBlur;
-
-                    // 海战 DLC：攻城器抬高时虚化模型以显示弹道
-                    if (enableLookUpBlur)
-                    {
-                        AlphaBlurSystem.SetSiegeTargetAlpha(
-                            (RangedSiegeWeapon)siegeObj,
-                            siegeLookingUp ? AlphaBlurSystem.BlurAlpha : AlphaBlurSystem.DefaultAlpha);
-                    }
-                }
-                ProjectileTrajectorySystem.UpdateTrajectory(player, siegeWeapon);
-            }
+            if (TryGetPlayerShipWeapon(player, out var weapon))
+                PlayerTrajectorySystem.UpdateShipWeapon(player, weapon);
         }
 
+        internal static bool TryGetPlayerShipWeapon(Agent player, out RangedSiegeWeapon weapon)
+        {
+            weapon = null;
+            Init();
+            if (!_navalAvailable || player == null || !player.IsActive()) return false;
+            object component = GetNavalComponent(player);
+            if (component == null) return false;
+            object ship = _steppedShipProperty.GetValue(component);
+            if (ship == null) return false;
+            weapon = _shipSiegeWeaponProperty.GetValue(ship) as RangedSiegeWeapon;
+            return weapon != null;
+        }
         private static object GetNavalComponent(Agent agent)
         {
             var list = _agentComponentsField.GetValue(agent) as IEnumerable;

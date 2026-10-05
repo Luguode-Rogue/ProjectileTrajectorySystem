@@ -283,7 +283,10 @@
       <HintPath>..\..\Bannerlord.ButterLib\bin\Win64_Shipping_Client\System.Memory.dll</HintPath>
     </Reference>
     <Reference Include="System.Numerics.Vectors">
-      <HintPath>..\..\Bannerlord.ButterLib\bin\Win64_Shipping_Client\System.Numerics.Vectors.dll</HintPath>
+      <HintPath>$(GameFolder)\bin\$(GameBinariesFolder)\System.Numerics.Vectors.dll</HintPath>
+      <!-- Gauntlet API 的 Vector2 必须绑定游戏程序集，避免 net472 绑定 System.Numerics。 -->
+      <Aliases>global,TrajectoryNumerics</Aliases>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Reflection.Metadata">
       <HintPath>..\..\Bannerlord.ButterLib\bin\Win64_Shipping_Client\System.Reflection.Metadata.dll</HintPath>

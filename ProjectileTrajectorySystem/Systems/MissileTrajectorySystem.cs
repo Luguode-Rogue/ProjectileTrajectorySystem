@@ -1,4 +1,4 @@
-// 投射物弹道系统：基于 OnAgentShootMissile 的一次性弹道计算与持续显示
+﻿// 投射物弹道系统：基于 OnAgentShootMissile 的一次性弹道计算与持续显示
 using System.Collections.Generic;
 using TaleWorlds.Core;
 using TaleWorlds.Engine;
@@ -76,24 +76,16 @@ namespace ProjectileTrajectorySystem
             int missileIndex = collisionData.AffectorWeaponSlotOrMissileIndex;
             if (missileIndex < 0) return; // 非 Missile（装备槽 = -1）
 
-            var settings = ProjectileTrajectorySettingsManager.Settings;
-            if (!settings.EnableTrajectory || !settings.MissileTrajectory)
-                return;
-
-            // 清理 GameEntity 轨迹
-            if (settings.UseGameEntityDisplay)
-                ProjectileTrajectorySystem.ClearMissileTrajectory(missileIndex);
-
-            // 清理 DebugLine 轨迹点
-            if (settings.UseDebugLineDisplay)
-                SkillSystemBehavior.StoredMissileTrajectoryPoints.Remove(missileIndex);
+            // 命中清理不依赖当前渲染开关，防止切换模式后复活旧轨迹。
+            ProjectileTrajectorySystem.ClearMissileTrajectory(missileIndex);
+            SkillSystemBehavior.StoredMissileTrajectoryPoints.Remove(missileIndex);
         }
 
         /// <summary>每帧绘制所有已存储的投射物 DebugLine 轨迹</summary>
         public static void DrawAllStoredTrajectories()
         {
             var settings = ProjectileTrajectorySettingsManager.Settings;
-            if (!settings.EnableTrajectory || !settings.MissileTrajectory || !settings.UseDebugLineDisplay)
+            if (!settings.EnableTrajectory || !settings.MissileTrajectory || !settings.RenderLines)
                 return;
 
             foreach (var kvp in SkillSystemBehavior.StoredMissileTrajectoryPoints)

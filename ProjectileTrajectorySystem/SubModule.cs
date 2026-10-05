@@ -32,7 +32,8 @@ namespace ProjectileTrajectorySystem
 
             // 添加自定义的 MissionBehavior 到当前任务
             mission.AddMissionBehavior(new SkillSystemBehavior());
-            mission.AddMissionBehavior(new NavalDLCmBehavior());
+            mission.AddMissionBehavior(new ScreenTrajectoryMissionView());
+            // 舰船预测统一从 PlayerTrajectorySystem 更新，避免重复绘制。
         }
 
         protected override void OnBeforeInitialModuleScreenSetAsRoot()

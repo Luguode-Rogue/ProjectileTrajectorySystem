@@ -1,4 +1,4 @@
-// 玩家弹道系统：远程武器 + 攻城武器弹道更新
+﻿// 玩家弹道系统：远程武器 + 攻城武器弹道更新
 using System;
 using System.Collections.Generic;
 using TaleWorlds.Core;
@@ -12,6 +12,7 @@ namespace ProjectileTrajectorySystem
     internal static class PlayerTrajectorySystem
     {
         private static bool _hasCollided;
+        private static bool _drewPlayerEntities;
         private static float _airFriction;
 
         private static readonly uint[] _debugLineColors =
@@ -26,6 +27,7 @@ namespace ProjectileTrajectorySystem
         {
             if (player == null) return;
 
+            _drewPlayerEntities = false;
             var settings = ProjectileTrajectorySettingsManager.Settings;
             MissionWeapon weapon = player.WieldedWeapon;
             bool hasValidWeapon = !weapon.IsEmpty;
@@ -40,12 +42,12 @@ namespace ProjectileTrajectorySystem
             bool enableBlur = settings.EnableLookUpBlur;
             if (enableBlur)
             {
-                bool lookingUp = AlphaBlurSystem.IsLookingUp(player.LookDirection) && isUsingRangedWeapon;
+                bool lookingUp = settings.PlayerRangedTrajectory && AlphaBlurSystem.IsLookingUp(player.LookDirection) && isUsingRangedWeapon;
                 AlphaBlurSystem.SetAgentTargetAlpha(player, lookingUp ? AlphaBlurSystem.BlurAlpha : AlphaBlurSystem.DefaultAlpha);
             }
 
             // 远程武器弹道
-            if (shouldUpdateTrajectory)
+            if (settings.PlayerRangedTrajectory && shouldUpdateTrajectory)
             {
                 try { UpdateRangeWeapon(player); } catch { }
             }
@@ -53,8 +55,22 @@ namespace ProjectileTrajectorySystem
             // 攻城武器弹道
             if (!isUsingRangedWeapon)
             {
-                try { UpdateSiegeWeapon(player, enableBlur); } catch { }
+                try
+                {
+                    if (NavalDLCTrajectorySupport.TryGetPlayerShipWeapon(player, out var shipWeapon))
+                        UpdateSiegeWeapon(player, enableBlur, shipWeapon, true);
+                    else
+                        UpdateSiegeWeapon(player, enableBlur);
+                }
+                catch { }
             }
+            if (!_drewPlayerEntities && SkillSystemBehavior.WoW_Line.Count > 0)
+                ProjectileTrajectorySystem.ClearNormalTrajectory();
+        }
+
+        internal static void UpdateShipWeapon(Agent player, RangedSiegeWeapon weapon)
+        {
+            UpdateSiegeWeapon(player, ProjectileTrajectorySettingsManager.Settings.EnableLookUpBlur, weapon, true);
         }
 
         private static void UpdateRangeWeapon(Agent agent)
@@ -62,9 +78,9 @@ namespace ProjectileTrajectorySystem
             var settings = ProjectileTrajectorySettingsManager.Settings;
             EquipmentIndex weaponIndex = agent.GetPrimaryWieldedItemIndex();
 
-            bool shouldShowGE = settings.UseGameEntityDisplay
+            bool shouldShowGE = settings.RenderGameEntities
                 && settings.UseGameEntityForPlayerRanged;
-            bool shouldShowDL = settings.UseDebugLineDisplay;
+            bool shouldShowDL = settings.RenderLines;
 
             if (weaponIndex == EquipmentIndex.None || !shouldShowGE && !shouldShowDL)
             {
@@ -91,24 +107,25 @@ namespace ProjectileTrajectorySystem
 
             var activeKeys = new HashSet<float>();
             SimulateAndRender(startPos, direction, speed, 0f, 3.0f, 0.15f, 0f,
-                customLine: null, baseColor: 0xFF00FFFFu, activeKeys: activeKeys);
+                customLine: null, baseColor: 0xFF00FFFFu, activeKeys: activeKeys, allowGameEntities: shouldShowGE);
 
+            _drewPlayerEntities |= shouldShowGE;
             // 裁剪多余实体（timeKey 不再使用了的归还到池）
             if (shouldShowGE)
                 TrajectoryRenderer.PruneUnusedEntities(SkillSystemBehavior.WoW_Line, activeKeys);
         }
 
-        private static void UpdateSiegeWeapon(Agent player, bool enableBlur)
+        private static void UpdateSiegeWeapon(Agent player, bool enableBlur, RangedSiegeWeapon siege = null, bool isNaval = false)
         {
-            WeakGameEntity wge = player.CurrentlyUsedGameObject?.GameEntity
-                ?? player.GetSteppedEntity();
-            RangedSiegeWeapon siege = null;
-
-            while (wge != null && !wge.HasScriptOfType<RangedSiegeWeapon>())
-                wge = wge.Parent;
-
-            if (wge != null)
-                siege = wge.GetFirstScriptOfType<RangedSiegeWeapon>();
+            if (siege == null)
+            {
+                WeakGameEntity wge = player.CurrentlyUsedGameObject?.GameEntity
+                    ?? player.GetSteppedEntity();
+                while (wge != null && !wge.HasScriptOfType<RangedSiegeWeapon>())
+                    wge = wge.Parent;
+                if (wge != null)
+                    siege = wge.GetFirstScriptOfType<RangedSiegeWeapon>();
+            }
 
             if (siege == null)
             {
@@ -133,10 +150,11 @@ namespace ProjectileTrajectorySystem
             SkillSystemBehavior.SiegeLanding?.SetLandingPoint(siegeLanding);
 
             var settings = ProjectileTrajectorySettingsManager.Settings;
-            bool shouldShowGE = settings.UseGameEntityDisplay
+            bool shouldShowGE = settings.RenderGameEntities
                 && settings.UseGameEntityForPlayerSiege;
-            bool shouldShowDL = settings.UseDebugLineDisplay;
+            bool shouldShowDL = settings.RenderLines;
 
+            if (!(isNaval ? settings.PlayerNavalTrajectory : settings.PlayerSiegeTrajectory)) return;
             if (!shouldShowGE && !shouldShowDL) return;
 
             ResetFrameState();
@@ -161,8 +179,9 @@ namespace ProjectileTrajectorySystem
 
             var activeKeys = new HashSet<float>();
             SimulateAndRender(startPos, direction, speed, 0.3f, 4.8f, 0.15f, 0f,
-                customLine: null, baseColor: 0xFF00FFFFu, activeKeys: activeKeys);
+                customLine: null, baseColor: 0xFF00FFFFu, activeKeys: activeKeys, allowGameEntities: shouldShowGE);
 
+            _drewPlayerEntities |= shouldShowGE;
             // 裁剪多余实体
             if (shouldShowGE)
                 TrajectoryRenderer.PruneUnusedEntities(SkillSystemBehavior.WoW_Line, activeKeys);
@@ -281,13 +300,14 @@ namespace ProjectileTrajectorySystem
             Vec3 startPos, Vec3 direction, float speed,
             float timeStart, float timeEnd, float timeStep, float timeKeyOffset,
             Dictionary<float, GameEntity> customLine, uint baseColor,
-            HashSet<float> activeKeys = null)
+            HashSet<float> activeKeys = null, bool allowGameEntities = true)
         {
             var settings = ProjectileTrajectorySettingsManager.Settings;
-            if (!settings.UseGameEntityDisplay && !settings.UseDebugLineDisplay)
+            if (!settings.RenderGameEntities && !settings.RenderLines)
                 return;
 
             direction.Normalize();
+            ScreenTrajectoryRenderer.BeginTrajectory();
             Vec3 previousPos = startPos;
             int colorIndex = 0;
 
@@ -298,7 +318,7 @@ namespace ProjectileTrajectorySystem
                 Vec3 currentPos = TrajectoryPhysics.CalculatePosition(
                     startPos, direction, speed, t, _airFriction);
 
-                if (settings.UseGameEntityDisplay)
+                if (settings.RenderGameEntities && allowGameEntities)
                 {
                     float key = t + timeKeyOffset;
                     activeKeys?.Add(key);
@@ -306,7 +326,7 @@ namespace ProjectileTrajectorySystem
                         currentPos, key, customLine, baseColor);
                 }
 
-                if (settings.UseDebugLineDisplay)
+                if (settings.RenderLines)
                 {
                     uint segColor = _debugLineColors[colorIndex % _debugLineColors.Length];
                     TrajectoryRenderer.DrawDebugLineSegment(

@@ -95,7 +95,7 @@ namespace ProjectileTrajectorySystem
         public static void DrawLeadTrajectory(Agent player, Vec3 targetPredictedPos, float speed)
         {
             var settings = ProjectileTrajectorySettingsManager.Settings;
-            if (!settings.UseDebugLineDisplay && !settings.UseGameEntityDisplay)
+            if (!settings.RenderLines && !settings.RenderGameEntities)
                 return;
 
             Vec3 direction = targetPredictedPos - player.GetEyeGlobalPosition();
@@ -148,10 +148,11 @@ namespace ProjectileTrajectorySystem
             Dictionary<float, GameEntity> missileLine, uint color)
         {
             var settings = ProjectileTrajectorySettingsManager.Settings;
-            if (!settings.UseGameEntityDisplay && !settings.UseDebugLineDisplay)
+            if (!settings.RenderGameEntities && !settings.RenderLines)
                 return null;
 
             direction.Normalize();
+            ScreenTrajectoryRenderer.BeginTrajectory();
             Vec3 previousPos = startPos;
             List<Vec3> calculatedPoints = new List<Vec3>();
 
@@ -161,11 +162,11 @@ namespace ProjectileTrajectorySystem
                     startPos, direction, speed, t, 0f, airFriction);
                 calculatedPoints.Add(currentPos);
 
-                if (settings.UseGameEntityDisplay)
+                if (settings.RenderGameEntities)
                     TrajectoryRenderer.PlaceGameEntityMarker(
                         currentPos, t + timeKeyOffset, missileLine, color);
 
-                if (settings.UseDebugLineDisplay)
+                if (settings.RenderLines)
                     TrajectoryRenderer.DrawDebugLineSegment(
                         previousPos, currentPos - previousPos, color, 0f);
 

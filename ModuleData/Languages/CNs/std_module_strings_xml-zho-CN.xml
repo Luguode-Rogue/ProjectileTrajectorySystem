@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
   <tags>
     <tag language="简体中文" />
@@ -9,7 +9,7 @@
     <string id="PTS_H001" text="总开关：是否启用弹道可视化和敌人高亮。" />
     <string id="PTS_G001" text="弹道显示设置" />
     <string id="PTS_002" text="玩家弹道" />
-    <string id="PTS_H002" text="显示玩家远程武器的预测弹道。" />
+    <string id="PTS_H002" text="玩家手持远程、陆地攻城和舰船武器预测线的总开关；移动目标预瞄和已发射投射物由各自开关控制。" />
     <string id="PTS_003" text="敌人弹道" />
     <string id="PTS_H003" text="当敌人瞄准玩家时，显示其预测的射击线。" />
     <string id="PTS_004" text="实时投射物轨迹" />
@@ -51,5 +51,19 @@
     <string id="PTS_H032" text="多弹片攻城器（散弹类）跳过修正，保留原生随机行为。" />
     <string id="PTS_033" text="调试文本输出" />
     <string id="PTS_H033" text="攻城器开火时在信息栏显示射击参数。" />
+    <string id="PTS_034" text="使用屏幕投影显示（UI）" />
+    <string id="PTS_H034" text="把世界弹道投影到屏幕，在UI层画线；开启后优先于调试线和实体模式。每条轨迹在首次遮挡或离开画面后截断，旨在避开DLSS下的调试线错位，实际效果需游戏内验证。" />
+    <string id="PTS_035" text="手持远程弹道" />
+    <string id="PTS_H035" text="控制弓、弩和投掷武器的预测线，适用于所有渲染模式；受玩家弹道总开关控制。" />
+    <string id="PTS_036" text="陆地攻城弹道" />
+    <string id="PTS_H036" text="控制陆地攻城器械的预测线，适用于所有渲染模式；受玩家弹道总开关控制。" />
+    <string id="PTS_037" text="舰船武器弹道" />
+    <string id="PTS_H037" text="控制舰船武器的预测线，适用于所有渲染模式；受玩家弹道总开关控制。" />
+    <string id="PTS_038" text="移动目标预瞄线" />
+    <string id="PTS_H038" text="单独控制移动目标预瞄线，受移动目标预瞄总开关控制。" />
+    <string id="PTS_039" text="移动目标预瞄标记" />
+    <string id="PTS_H039" text="单独控制移动目标预瞄标记，关闭后隐藏已有标记；受移动目标预瞄总开关控制。" />
+    <string id="PTS_040" text="攻城落点视角" />
+    <string id="PTS_H040" text="允许按配置文件中的按键（默认 V）进入落点视角；关闭后恢复正常相机。" />
   </strings>
 </base>
